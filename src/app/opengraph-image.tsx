@@ -10,9 +10,9 @@ export default function OpenGraphImage() {
     <div
       style={{
         alignItems: "stretch",
-        background: "#0f172a",
-        backgroundImage: "radial-gradient(circle at 25% 25%, #1e293b 0%, #0f172a 100%)",
-        color: "#ffffff",
+        background: "#171717",
+        backgroundImage: "radial-gradient(circle at 25% 25%, #171717 0%, #171717 100%)",
+        color: "#FFFFFF",
         display: "flex",
         flexDirection: "column",
         height: "100%",
@@ -25,7 +25,7 @@ export default function OpenGraphImage() {
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <div
           style={{
-            color: "#38bdf8",
+            color: "#999999",
             display: "flex",
             fontSize: 34,
             fontWeight: 800,
@@ -36,10 +36,10 @@ export default function OpenGraphImage() {
         </div>
         <div
           style={{
-            background: "rgba(56, 189, 248, 0.15)",
-            border: "1px solid rgba(56, 189, 248, 0.35)",
+            background: "rgba(153, 153, 153, 0.15)",
+            border: "1px solid rgba(153, 153, 153, 0.35)",
             borderRadius: 9999,
-            color: "#38bdf8",
+            color: "#999999",
             display: "flex",
             fontSize: 16,
             fontWeight: 600,
@@ -55,7 +55,7 @@ export default function OpenGraphImage() {
       <div style={{ display: "flex", flexDirection: "column" }}>
         <div
           style={{
-            color: "#f8fafc",
+            color: "#F5F5F5",
             display: "flex",
             fontSize: 72,
             fontWeight: 900,
@@ -76,22 +76,22 @@ export default function OpenGraphImage() {
         >
           <div
             style={{
-              background: "#1e293b",
+              background: "#171717",
               borderRadius: 10,
-              color: "#94a3b8",
+              color: "#999999",
               display: "flex",
               fontSize: 20,
               fontWeight: 500,
               padding: "10px 18px",
             }}
           >
-            ⚡ Low Latency Sri Lanka & Global
+            COD4 Servers / Mods / Support
           </div>
           <div
             style={{
-              background: "#1e293b",
+              background: "#171717",
               borderRadius: 10,
-              color: "#94a3b8",
+              color: "#999999",
               display: "flex",
               fontSize: 20,
               fontWeight: 500,
@@ -102,9 +102,9 @@ export default function OpenGraphImage() {
           </div>
           <div
             style={{
-              background: "#1e293b",
+              background: "#171717",
               borderRadius: 10,
-              color: "#94a3b8",
+              color: "#999999",
               display: "flex",
               fontSize: 20,
               fontWeight: 500,

@@ -16,7 +16,7 @@ export default async function ResetPasswordPage({
           <PixelBlast
             variant="square"
             pixelSize={3}
-            color="#ffffff"
+            color="#FFFFFF"
             patternScale={2}
             patternDensity={0.9}
             enableRipples={false}

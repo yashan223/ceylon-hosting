@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowRight,
   Check,
   CheckCircle2,
   Clock,
@@ -11,6 +10,7 @@ import {
   Download,
   Eye,
   EyeOff,
+  MapPin,
   MessageSquare,
   Package,
   RefreshCw,
@@ -63,18 +63,6 @@ type OrderChatProps = {
   order: Order;
   admin?: boolean;
 };
-
-function getLocationDetails(locationStr?: string) {
-  if (!locationStr) return null;
-  const loc = locationStr.toLowerCase();
-  if (loc.includes("singapore")) {
-    return { name: "Singapore", flag: "🇸🇬", region: "Asia-Pacific", latency: "Ultra-low latency" };
-  }
-  if (loc.includes("germany") || loc.includes("frankfurt")) {
-    return { name: "Germany", flag: "🇩🇪", region: "Europe Central", latency: "Central Europe" };
-  }
-  return { name: locationStr, flag: "🌐", region: "Global Data Center", latency: "Standard route" };
-}
 
 function formatOrderDate(dateVal?: string | Date) {
   if (!dateVal) return "";
@@ -435,7 +423,7 @@ export function OrderChat({ order: initialOrder, admin = false }: OrderChatProps
       <div className="order-layout-grid">
         <div className="order-main-col">
           {serverItems.map((item, idx) => {
-            const loc = getLocationDetails(item.serverLocation);
+            const location = item.serverLocation?.trim();
             const passKey = `pass_${idx}`;
             const rconKey = `rcon_${idx}`;
             const hasPass = Boolean(item.serverPassword);
@@ -453,10 +441,10 @@ export function OrderChat({ order: initialOrder, admin = false }: OrderChatProps
                       <span className="order-card-subtitle">{item.name}</span>
                     </div>
                   </div>
-                  {loc && (
+                  {location && (
                     <div className="order-location-pill">
-                      <span className="order-flag">{loc.flag}</span>
-                      <span className="order-location-name">{loc.name}</span>
+                      <MapPin size={14} className="order-flag" aria-hidden="true" />
+                      <span className="order-location-name">{location}</span>
                       <span className="order-location-dot" />
                     </div>
                   )}
@@ -486,10 +474,12 @@ export function OrderChat({ order: initialOrder, admin = false }: OrderChatProps
                     <span className="order-cred-label">Datacenter Location</span>
                     <div className="order-cred-value-wrap">
                       <strong className="order-cred-value">
-                        {loc ? `${loc.flag} ${loc.name}` : item.serverLocation || "Auto-assigned"}
+                        {location || "Auto-assigned"}
                       </strong>
                     </div>
-                    <span className="order-cred-meta">{loc?.region || "Low Latency Route"}</span>
+                    <span className="order-cred-meta">
+                      {location ? "Location listed on the plan" : "Confirmed after ordering"}
+                    </span>
                   </div>
 
                   <div className="order-cred-tile">
@@ -631,9 +621,9 @@ export function OrderChat({ order: initialOrder, admin = false }: OrderChatProps
                           <span
                             className="order-type-badge"
                             style={{
-                              background: "rgba(37,99,235,0.1)",
-                              color: "#2563eb",
-                              borderColor: "rgba(37,99,235,0.2)",
+                              background: "rgba(153, 153, 153, 0.1)",
+                              color: "#999999",
+                              borderColor: "rgba(153, 153, 153, 0.2)",
                             }}
                           >
                             +{typeof item.extraSlots === "number" ? item.extraSlots : 4} Extra Slots
@@ -675,7 +665,7 @@ export function OrderChat({ order: initialOrder, admin = false }: OrderChatProps
               {order.whatsapp && (
                 <div className="order-summary-line customer">
                   <span>Customer WhatsApp</span>
-                  <span className="customer-email" style={{ color: "#16a34a", fontWeight: 600 }}>
+                  <span className="customer-email" style={{ color: "#999999", fontWeight: 600 }}>
                     {order.whatsapp}
                   </span>
                 </div>

@@ -111,14 +111,14 @@ const createTouchTexture = () => {
     if (p.age < maxAge * 0.3) intensity = easeOutSine(p.age / (maxAge * 0.3));
     else intensity = easeOutQuad(1 - (p.age - maxAge * 0.3) / (maxAge * 0.7)) || 0;
     intensity *= p.force;
-    const color = `${((p.vx + 1) / 2) * 255}, ${((p.vy + 1) / 2) * 255}, ${intensity * 255}`;
+    const color = "153, 153, 153";
     const offset = size * 5;
     ctx.shadowOffsetX = offset;
     ctx.shadowOffsetY = offset;
     ctx.shadowBlur = radius;
     ctx.shadowColor = `rgba(${color},${0.22 * intensity})`;
     ctx.beginPath();
-    ctx.fillStyle = "rgba(255,0,0,1)";
+    ctx.fillStyle = "rgba(153, 153, 153, 1)";
     ctx.arc(pos.x - offset, pos.y - offset, radius, 0, Math.PI * 2);
     ctx.fill();
   };
@@ -384,7 +384,7 @@ const MAX_CLICKS = 10;
 const PixelBlast = ({
   variant = "square",
   pixelSize = 3,
-  color = "#B497CF",
+  color = "#999999",
   className,
   style,
   antialias = true,

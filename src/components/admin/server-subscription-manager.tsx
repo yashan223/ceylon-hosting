@@ -68,11 +68,11 @@ export function ServerSubscriptionManager({
           style={{
             margin: "14px 24px 0",
             padding: "10px 16px",
-            background: "#eff6ff",
-            border: "1px solid #bfdbfe",
+            background: "#F5F5F5",
+            border: "1px solid #E5E5E5",
             borderRadius: 8,
             fontSize: 12,
-            color: "#1e40af",
+            color: "#171717",
             display: "flex",
             alignItems: "center",
             gap: 8,
@@ -127,14 +127,14 @@ export function ServerSubscriptionManager({
                     {sub.isExpired ? (
                       <span
                         className="admin-status"
-                        style={{ background: "#fef2f2", color: "#dc2626", borderColor: "#fecaca" }}
+                        style={{ background: "#F5F5F5", color: "#171717", borderColor: "#E5E5E5" }}
                       >
                         Expired
                       </span>
                     ) : sub.isDay25OrLater ? (
                       <span
                         className="admin-status"
-                        style={{ background: "#fffbeb", color: "#b45309", borderColor: "#fde68a" }}
+                        style={{ background: "#FFFFFF", color: "#999999", borderColor: "#E5E5E5" }}
                       >
                         Renewal Due (Day {sub.daysElapsed})
                       </span>
@@ -149,7 +149,7 @@ export function ServerSubscriptionManager({
                           display: "inline-flex",
                           alignItems: "center",
                           gap: 4,
-                          color: "#16a34a",
+                          color: "#999999",
                           fontSize: 11,
                           fontWeight: 600,
                         }}
@@ -162,7 +162,7 @@ export function ServerSubscriptionManager({
                           display: "inline-flex",
                           alignItems: "center",
                           gap: 4,
-                          color: "#d97706",
+                          color: "#999999",
                           fontSize: 11,
                           fontWeight: 600,
                         }}
@@ -170,7 +170,7 @@ export function ServerSubscriptionManager({
                         <Clock size={13} /> Due now (Send check)
                       </span>
                     ) : (
-                      <span style={{ color: "#737373", fontSize: 11 }}>Scheduled on Day 25</span>
+                      <span style={{ color: "#999999", fontSize: 11 }}>Scheduled on Day 25</span>
                     )}
                   </td>
                 </tr>
