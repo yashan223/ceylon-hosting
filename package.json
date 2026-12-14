@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev -p 4000",
     "build": "next build",
-    "build:low-mem": "NODE_OPTIONS=--max-old-space-size=1536 next build",
+    "build:low-mem": "node --max-old-space-size=1536 ./node_modules/next/dist/bin/next build",
     "start": "next start -p 4000",
     "deploy": "bash deploy.sh",
     "lint": "eslint",

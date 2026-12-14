@@ -40,19 +40,10 @@ The app will be available at http://localhost:4000.
 
 - `npm run dev` - Run development server on port 4000
 - `npm run build` - Build production bundle
+- `npm run build:low-mem` - Build with a 1.5 GB Node.js heap cap
 - `npm run start` - Run production server on port 4000
 - `npm run lint` - Run ESLint
 - `npm run format` - Format files with Prettier
-
-## Nginx reverse proxy
-
-`nginx/ceylonhosting.conf` proxies `ceylonhosting.tech` to the app on port 4000 and
-`realtime.ceylonhosting.tech` to the realtime service on port 4001, including WebSocket upgrades.
-This initial config uses HTTP only. After certificates are issued, Certbot can add the HTTPS
-listeners and redirects.
-
-Copy the config into Nginx's `sites-available`, enable it in `sites-enabled`, then validate and
-reload Nginx with `nginx -t && systemctl reload nginx`.
 
 ## Tech Stack
 
