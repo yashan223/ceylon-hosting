@@ -718,7 +718,7 @@ export function ProductManager({
                         <span
                           className="admin-badge admin-badge-tag"
                           style={{
-                            background: "rgba(23, 23, 23, 0.85)",
+                            background: "rgba(15, 23, 42, 0.85)",
                             display: "inline-flex",
                             alignItems: "center",
                             gap: 4,
@@ -1041,7 +1041,7 @@ export function ProductManager({
                 <div className="admin-file-upload-box admin-gallery-box">
                   {galleryUrls.length > 0 && (
                     <div>
-                      <small style={{ display: "block", marginBottom: 8, color: "#999999" }}>
+                      <small style={{ display: "block", marginBottom: 8, color: "#64748b" }}>
                         Saved images ({galleryUrls.length}):
                       </small>
                       <div className="admin-gallery-items-grid">
@@ -1050,7 +1050,7 @@ export function ProductManager({
                             <img src={url} alt={`Product image ${idx + 1}`} />
                             <span
                               className="admin-gallery-item-badge"
-                              style={{ background: idx === 0 ? "#999999" : "rgba(23, 23, 23, 0.85)" }}
+                              style={{ background: idx === 0 ? "#16a34a" : "rgba(15, 23, 42, 0.85)" }}
                             >
                               {idx === 0 ? "Cover" : `#${idx + 1}`}
                             </span>
@@ -1095,7 +1095,7 @@ export function ProductManager({
                         style={{
                           display: "block",
                           marginBottom: 8,
-                          color: "#999999",
+                          color: "#0284c7",
                           fontWeight: 600,
                         }}
                       >
@@ -1107,12 +1107,12 @@ export function ProductManager({
                           <div
                             key={file.name + idx}
                             className="admin-gallery-item-card"
-                            style={{ borderColor: "#999999" }}
+                            style={{ borderColor: "#38bdf8" }}
                           >
                             <img src={URL.createObjectURL(file)} alt={file.name} />
                             <span
                               className="admin-gallery-item-badge"
-                              style={{ background: "#999999" }}
+                              style={{ background: "#0284c7" }}
                             >
                               {galleryUrls.length === 0 && idx === 0 ? "Cover" : "New"}
                             </span>
@@ -1154,11 +1154,11 @@ export function ProductManager({
                     />
                     <div
                       style={{
-                        border: "1.5px dashed #999999",
+                        border: "1.5px dashed #94a3b8",
                         borderRadius: 8,
                         padding: "14px 16px",
                         textAlign: "center",
-                        background: "#F5F5F5",
+                        background: "#f8fafc",
                         cursor: "pointer",
                       }}
                     >
@@ -1167,7 +1167,7 @@ export function ProductManager({
                           display: "inline-flex",
                           alignItems: "center",
                           gap: 6,
-                          color: "#999999",
+                          color: "#2563eb",
                           fontWeight: 600,
                           fontSize: 13,
                         }}
@@ -1179,7 +1179,7 @@ export function ProductManager({
                             : "Upload Product Images (Select one or multiple)"}
                         </span>
                       </div>
-                      <small style={{ display: "block", color: "#999999", marginTop: 2 }}>
+                      <small style={{ display: "block", color: "#64748b", marginTop: 2 }}>
                         Upload PNG, JPG, or WebP (up to 10MB each). First image is used as the cover.
                       </small>
                     </div>
@@ -1276,11 +1276,11 @@ export function ProductManager({
                       />
                       <div
                         style={{
-                          border: "1.5px dashed #999999",
+                          border: "1.5px dashed #94a3b8",
                           borderRadius: 8,
                           padding: "12px 16px",
                           textAlign: "center",
-                          background: "#F5F5F5",
+                          background: "#f8fafc",
                           cursor: "pointer",
                         }}
                       >
@@ -1289,7 +1289,7 @@ export function ProductManager({
                             display: "inline-flex",
                             alignItems: "center",
                             gap: 6,
-                            color: "#999999",
+                            color: "#2563eb",
                             fontWeight: 600,
                             fontSize: 13,
                           }}
@@ -1301,7 +1301,7 @@ export function ProductManager({
                               : "Upload Digital File (ZIP, RAR, 7Z, CFG up to 500MB)"}
                           </span>
                         </div>
-                        <small style={{ display: "block", color: "#999999", marginTop: 2 }}>
+                        <small style={{ display: "block", color: "#64748b", marginTop: 2 }}>
                           Digital deliveries are securely encrypted & accessible to verified buyers only.
                         </small>
                       </div>

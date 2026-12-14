@@ -26,6 +26,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import PixelBlast from "@/components/PixelBlast";
+import { LatencyGlobe } from "@/components/store/latency-globe";
 import { cn } from "@/lib/utils";
 import { parseProductDetails } from "@/lib/products";
 import type { Product } from "@/types/product";
@@ -40,7 +41,7 @@ import type { StoreSettings } from "@/server/settings/settings";
 
 const categories = [
   { id: "all", label: "All products" },
-  { id: "server", label: "Server plans" },
+  { id: "server", label: "Game servers" },
   { id: "mod", label: "Mods & tools" },
   { id: "service", label: "Services" },
 ];
@@ -158,7 +159,7 @@ export function Storefront({
   const [activeSection, setActiveSection] = useState(() => {
     if (typeof window !== "undefined" && window.location.hash) {
       const hash = window.location.hash.replace("#", "");
-      if (["home", "infrastructure", "catalog", "faq"].includes(hash)) return hash;
+      if (["home", "catalog", "faq"].includes(hash)) return hash;
     }
     return "home";
   });
@@ -228,7 +229,6 @@ export function Storefront({
 
           if (!isProgrammaticScrollRef.current) {
             const catalogEl = document.getElementById("catalog");
-            const infrastructureEl = document.getElementById("infrastructure");
             const faqEl = document.getElementById("faq");
 
             const scrollBottom = window.innerHeight + scrollY;
@@ -240,8 +240,6 @@ export function Storefront({
               setActiveSection("faq");
             } else if (faqEl && faqEl.getBoundingClientRect().top <= threshold) {
               setActiveSection("faq");
-            } else if (infrastructureEl && infrastructureEl.getBoundingClientRect().top <= threshold) {
-              setActiveSection("infrastructure");
             } else if (catalogEl && catalogEl.getBoundingClientRect().top <= threshold) {
               setActiveSection("catalog");
             } else {
@@ -330,41 +328,6 @@ export function Storefront({
       return matchesCategory && matchesQuery;
     });
   }, [category, products, query]);
-  const serverPlans = products.filter(
-    (product) => product.type === "server" && product.available !== false,
-  );
-  const serverLocations = Array.from(
-    new Set(
-      serverPlans.flatMap((product) =>
-        [...(product.locations ?? []), ...(product.location ? [product.location] : [])]
-          .map((location) => location.trim())
-          .filter(Boolean),
-      ),
-    ),
-  );
-  const featuredPlan = serverPlans.find((product) =>
-    /\b(cod4|game|scrim|public server)\b/i.test(
-      `${product.name} ${product.description} ${product.meta ?? ""}`,
-    ),
-  );
-  const featuredPlanImage = featuredPlan?.imageUrl || featuredPlan?.images?.[0];
-  const hostingCategories = categories
-    .filter((item) => item.id !== "all")
-    .map((item) => {
-      const categoryProducts = products.filter((product) => product.type === item.id);
-      return {
-        ...item,
-        description:
-          categoryProducts.length === 0
-            ? "No separate products are listed in this category right now."
-            : item.id === "server"
-              ? "Server plans with specifications and locations published per product."
-              : item.id === "mod"
-                ? "Mods and tools with compatibility details from the live catalog."
-                : "Setup and support services delivered by the CeylonHosting team.",
-        products: categoryProducts,
-      };
-    });
 
   const currentFaqItems = useMemo(
     () => [
@@ -496,18 +459,7 @@ export function Storefront({
               setIsMenuOpen(false);
             }}
           >
-            Hosting
-          </a>
-          <a
-            className={cn(activeSection === "infrastructure" && "active")}
-            href="#infrastructure"
-            onClick={(event) => {
-              event.preventDefault();
-              scrollTo("infrastructure", "infrastructure");
-              setIsMenuOpen(false);
-            }}
-          >
-            Infrastructure
+            Shop
           </a>
           <a
             className={cn(activeSection === "faq" && "active")}
@@ -520,16 +472,6 @@ export function Storefront({
           >
             FAQ
           </a>
-          <a
-            href="#contact"
-            onClick={(event) => {
-              event.preventDefault();
-              scrollTo("contact");
-              setIsMenuOpen(false);
-            }}
-          >
-            Support
-          </a>
           <div className="mobile-nav-auth">
             {currentUser ? (
               <>
@@ -539,7 +481,7 @@ export function Storefront({
                   onClick={() => setIsMenuOpen(false)}
                 >
                   <User size={15} />
-                  <span>{isAdmin ? "Admin" : "Client area"}</span>
+                  <span>{isAdmin ? "Admin" : "Dashboard"}</span>
                 </Link>
                 <form
                   action="/api/auth/sign-out"
@@ -565,7 +507,7 @@ export function Storefront({
                 onClick={() => setIsMenuOpen(false)}
               >
                 <LogIn size={15} />
-                <span>Client area</span>
+                <span>Sign in</span>
               </Link>
             )}
           </div>
@@ -576,11 +518,11 @@ export function Storefront({
               className="ui-button ui-button-ghost sign-in-button"
               href={isAdmin ? "/admin" : "/dashboard"}
             >
-              {isAdmin ? "Admin" : "Client area"}
+              {isAdmin ? "Admin" : "Dashboard"}
             </Link>
           ) : (
             <Link className="ui-button ui-button-ghost sign-in-button" href="/sign-in">
-              Client area
+              Sign in
             </Link>
           )}
           {!isAdmin && settings.sandboxEnabled && (
@@ -622,7 +564,7 @@ export function Storefront({
           <PixelBlast
             variant="square"
             pixelSize={4}
-            color="#FFFFFF"
+            color="#000000"
             patternScale={2}
             patternDensity={1}
             enableRipples
@@ -637,15 +579,23 @@ export function Storefront({
         </div>
         <div className="brand-intro-content brand-intro-split">
           <div className="brand-intro-left">
-            <p className="intro-kicker">INDEPENDENT SERVER HOSTING / SRI LANKA</p>
             <h1 className="intro-heading">
-              A better home
-              <br />
-              for your <em>server.</em>
+              <Image
+                src="/logo.png"
+                alt="CeylonHosting - Game Servers, Mods and Hosting Support"
+                className="intro-logo"
+                width={560}
+                height={150}
+                priority
+                style={{ height: "auto" }}
+              />
+              <span className="sr-only">
+                CeylonHosting — Game Servers, Custom Mods & Setup Support Sri Lanka
+              </span>
             </h1>
             <p>
-              COD4 game servers, mods, and hands-on setup support — built around the way your
-              community plays.
+              Build your ideal gaming experience with reliable servers, mods, and support that keeps
+              your community in the game.
             </p>
             <div className="intro-actions">
               <a
@@ -656,48 +606,35 @@ export function Storefront({
                   scrollTo("catalog", "catalog");
                 }}
               >
-                Explore hosting <ArrowRight size={16} />
+                Explore the store <ArrowRight size={16} />
               </a>
               <a
                 className="intro-secondary-btn"
-                href="#contact"
+                href="#catalog"
                 onClick={(event) => {
                   event.preventDefault();
-                  scrollTo("contact");
+                  setCategory("server");
+                  scrollTo("catalog", "catalog");
                 }}
               >
-                Talk to our team
+                <Server size={15} /> Game servers
+              </a>
+              <a
+                className="intro-discord-btn"
+                href="https://discord.gg/rXHvDAHAw3"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.929 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.894.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z" />
+                </svg>
+                Join Discord
               </a>
             </div>
           </div>
 
-          <div className="brand-intro-right hero-visual">
-            <span className="hero-visual-index">CEYLONHOSTING / 01</span>
-            {featuredPlanImage ? (
-              <Image
-                src={featuredPlanImage}
-                alt=""
-                fill
-                priority
-                sizes="(max-width: 760px) 100vw, 48vw"
-                className="hero-visual-image"
-              />
-            ) : (
-              <div className="hero-visual-rack" aria-hidden="true">
-                {Array.from({ length: 5 }, (_, index) => (
-                  <span className="hero-rack-unit" key={index}>
-                    <i />
-                    <i />
-                    <i />
-                  </span>
-                ))}
-              </div>
-            )}
-            <div className="hero-visual-caption">
-              <span>{featuredPlan ? "FEATURED SERVER PLAN" : "INDEPENDENT GAME HOSTING"}</span>
-              <strong>{featuredPlan?.name ?? "Built around your community."}</strong>
-              {featuredPlan && <span>{formatPrice(featuredPlan.price)} / month</span>}
-            </div>
+          <div className="brand-intro-right">
+            <LatencyGlobe />
           </div>
         </div>
         <span className="intro-corner intro-corner-left">
@@ -718,127 +655,11 @@ export function Storefront({
         <span className="intro-corner intro-corner-right">SERVERS / MODS / SUPPORT</span>
       </section>
 
-      <section className="infrastructure-section" id="infrastructure">
-        <div className="infrastructure-copy">
-          <p className="section-kicker">Built around what is published</p>
-          <h2>Infrastructure you can verify.</h2>
-          <p>
-            Every plan shows the specifications and locations currently listed for that product.
-            Deployment and setup are coordinated directly with our operators.
-          </p>
-          <div className="infrastructure-facts">
-            <div>
-              <span>AVAILABLE SERVER PLANS</span>
-              <strong>{String(serverPlans.length).padStart(2, "0")}</strong>
-            </div>
-            <div>
-              <span>PUBLISHED LOCATIONS</span>
-              <strong>{String(serverLocations.length).padStart(2, "0")}</strong>
-            </div>
-            <div>
-              <span>SERVER PREPARATION</span>
-              <strong>Within one business day*</strong>
-            </div>
-          </div>
-          <small>* Most server plans; details are confirmed after ordering.</small>
-        </div>
-        <div className="infrastructure-panel">
-          <div className="infrastructure-panel-heading">
-            <span>PLAN LOCATION INDEX</span>
-            <span>LIVE CATALOG DATA</span>
-          </div>
-          {serverLocations.length > 0 ? (
-            <ul className="infrastructure-location-list">
-              {serverLocations.map((location, index) => (
-                <li key={location}>
-                  <span className="infrastructure-location-index">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <span>{location}</span>
-                  <span className="infrastructure-location-label">PLAN LISTED</span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="infrastructure-empty">
-              Server locations will appear here as they are published on active plans.
-            </p>
-          )}
-          <div className="infrastructure-panel-footer">
-            <span>LOCATION AVAILABILITY VARIES BY PLAN</span>
-            <Server size={15} aria-hidden="true" />
-          </div>
-        </div>
-      </section>
-
       <section className="catalog-section" id="catalog">
-        <div className="hosting-categories">
-          <div className="hosting-categories-heading">
-            <div>
-              <p className="section-kicker">Services / 01—03</p>
-              <h2>Hosting, without the noise.</h2>
-            </div>
-            <p>Choose a service to see its current plans and product details.</p>
-          </div>
-          <div className="hosting-category-grid">
-            {hostingCategories.map((item, index) => {
-              const imageCandidates =
-                item.id === "server" && featuredPlan
-                  ? [featuredPlan, ...item.products]
-                  : item.products;
-              const featuredProduct = imageCandidates.find(
-                (product) => product.imageUrl || product.images?.[0],
-              );
-              const image = featuredProduct?.imageUrl || featuredProduct?.images?.[0];
-              return (
-                <button
-                  type="button"
-                  className="hosting-category-card"
-                  key={item.id}
-                  onClick={() => {
-                    setCategory(item.id);
-                    scrollTo("catalog", "catalog");
-                  }}
-                >
-                  <span className="hosting-category-image">
-                    {image ? (
-                      <Image
-                        src={image}
-                        alt=""
-                        fill
-                        sizes="(max-width: 760px) 100vw, 33vw"
-                      />
-                    ) : (
-                      <span className="hosting-category-mark" aria-hidden="true">
-                        {item.id === "server" ? (
-                          <Server size={28} />
-                        ) : item.id === "mod" ? (
-                          <Wrench size={28} />
-                        ) : (
-                          <PackageCheck size={28} />
-                        )}
-                      </span>
-                    )}
-                    <span className="hosting-category-number">
-                      0{index + 1} / {String(item.products.length).padStart(2, "0")}
-                    </span>
-                  </span>
-                  <span className="hosting-category-content">
-                    <span>
-                      <strong>{item.label}</strong>
-                      <span>{item.description}</span>
-                    </span>
-                    <ArrowRight size={18} aria-hidden="true" />
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
         <div className="section-heading">
           <div>
-            <p className="section-kicker">Live product catalog</p>
-            <h2>Find your next plan.</h2>
+            <p className="section-kicker">COD4 Store Catalog</p>
+            <h2>Find your Products</h2>
           </div>
         </div>
         <div className="catalog-toolbar">
@@ -1080,7 +901,7 @@ export function Storefront({
                 scrollTo("catalog", "catalog");
               }}
             >
-              Server plans
+              Game servers
             </a>
             <a
               href="#catalog"
@@ -1112,9 +933,6 @@ export function Storefront({
               }}
             >
               Contact
-            </a>
-            <a href="https://discord.gg/rXHvDAHAw3" target="_blank" rel="noopener noreferrer">
-              Discord community
             </a>
           </div>
           <div>

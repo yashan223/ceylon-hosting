@@ -64,7 +64,7 @@ export function AuditLogViewer({ logs: initialLogs, isDashboardView = false }: A
     }
     if (action.startsWith("SERVER_")) {
       return (
-        <span className="admin-audit-badge order" style={{ background: "#F5F5F5", color: "#171717" }}>
+        <span className="admin-audit-badge order" style={{ background: "#eef2ff", color: "#4f46e5" }}>
           <Server size={11} /> {action.replace("SERVER_", "")}
         </span>
       );

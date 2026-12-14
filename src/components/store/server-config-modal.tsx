@@ -550,7 +550,7 @@ function ServerConfigDialog({
                   <option value="">Select server location...</option>
                   {availableLocations.map((loc) => (
                     <option key={loc.id} value={loc.label}>
-                      {loc.label}
+                      {loc.flag} {loc.label}
                     </option>
                   ))}
                 </select>
@@ -754,7 +754,7 @@ function ServerConfigDialog({
               )}
               <div
                 className="server-split-total-row"
-                style={{ borderTop: "1px dashed #E5E5E5", paddingTop: 8, marginTop: 4 }}
+                style={{ borderTop: "1px dashed #cbd5e1", paddingTop: 8, marginTop: 4 }}
               >
                 <span>Total</span>
                 <strong style={{ fontSize: 18 }}>{formatPrice(cartTotal)}</strong>
@@ -789,7 +789,7 @@ function ServerConfigDialog({
         )}
         <div
           className="server-split-total-row"
-          style={{ borderTop: "1px dashed #E5E5E5", paddingTop: 8, marginTop: 4 }}
+          style={{ borderTop: "1px dashed #cbd5e1", paddingTop: 8, marginTop: 4 }}
         >
           <span>Total</span>
           <strong style={{ fontSize: 18 }}>{formatPrice(cartTotal)}</strong>

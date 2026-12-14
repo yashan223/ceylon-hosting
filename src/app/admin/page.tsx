@@ -137,7 +137,7 @@ export default async function AdminDashboardPage() {
                   <td data-label="Customer">
                     <div>{order.email}</div>
                     {order.whatsapp && (
-                      <small style={{ display: "block", color: "#999999", fontWeight: 500, marginTop: "2px" }}>
+                      <small style={{ display: "block", color: "#16a34a", fontWeight: 500, marginTop: "2px" }}>
                         WA: {order.whatsapp}
                       </small>
                     )}

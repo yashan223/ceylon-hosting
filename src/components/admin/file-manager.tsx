@@ -770,7 +770,7 @@ export function FileManager({ products: initialProducts }: FileManagerProps) {
                         </div>
                       </div>
                       {targetSelectedProduct.downloadKey && (
-                        <span style={{ fontSize: 11, color: "#999999", background: "#F5F5F5", padding: "3px 8px", borderRadius: 6, fontWeight: 600 }}>
+                        <span style={{ fontSize: 11, color: "#b45309", background: "#fef3c7", padding: "3px 8px", borderRadius: 6, fontWeight: 600 }}>
                           Will Replace
                         </span>
                       )}
@@ -885,7 +885,7 @@ export function FileManager({ products: initialProducts }: FileManagerProps) {
               <strong>&quot;{productToDelete?.downloadName}&quot;</strong> for{" "}
               <strong>&quot;{productToDelete?.name}&quot;</strong>?
             </p>
-            <p style={{ marginTop: 8, fontSize: 12, color: "#999999" }}>
+            <p style={{ marginTop: 8, fontSize: 12, color: "#64748b" }}>
               The file will be wiped from disk storage and buyers will no longer be able to
               download it until a new file is uploaded.
             </p>

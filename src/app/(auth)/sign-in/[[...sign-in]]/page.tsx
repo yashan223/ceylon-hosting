@@ -11,7 +11,7 @@ export default function SignInPage() {
           <PixelBlast
             variant="square"
             pixelSize={3}
-            color="#FFFFFF"
+            color="#ffffff"
             patternScale={2}
             patternDensity={0.9}
             enableRipples={false}

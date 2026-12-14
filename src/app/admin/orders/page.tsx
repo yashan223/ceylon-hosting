@@ -122,7 +122,11 @@ export default async function AdminOrdersPage() {
                           <div className="admin-order-server-badge">
                             {item.serverLocation && (
                               <span className="admin-server-loc-chip">
-                                {item.serverLocation}
+                                {item.serverLocation.toLowerCase().includes("singapore")
+                                  ? "🇸🇬 Singapore"
+                                  : item.serverLocation.toLowerCase().includes("germany")
+                                  ? "🇩🇪 Germany"
+                                  : `🌐 ${item.serverLocation}`}
                               </span>
                             )}
                             {item.serverName ? (

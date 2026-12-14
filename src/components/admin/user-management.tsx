@@ -154,7 +154,7 @@ export function UserManagement({
                     <strong>{user.firstName || "Customer"}</strong>
                     <small>{user.email}</small>
                     {user.whatsapp && (
-                      <small className="admin-user-whatsapp" style={{ color: "#999999", marginTop: 2 }}>
+                      <small className="admin-user-whatsapp" style={{ color: "#2563eb", marginTop: 2 }}>
                         WhatsApp: {user.whatsapp}
                       </small>
                     )}
