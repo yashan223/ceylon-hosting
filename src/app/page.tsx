@@ -75,7 +75,7 @@ const homeStructuredData = {
           name: "How does payment work?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "Payments are processed securely via Payments.lk in Sri Lankan rupees (LKR), or direct orders can be placed and confirmed through WhatsApp chat with direct operator guidance.",
+            text: "Orders are placed and confirmed through WhatsApp chat with direct operator guidance.",
           },
         },
         {

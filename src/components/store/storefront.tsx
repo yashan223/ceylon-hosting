@@ -127,7 +127,7 @@ export function Storefront({
     storeSettings ?? {
       taxEnabled: true,
       taxRate: 2.29,
-      sandboxEnabled: true,
+      sandboxEnabled: false,
       whatsappNumber: "+94 78 890 1407",
       updatedAt: new Date(),
     },
@@ -342,9 +342,8 @@ export function Storefront({
       },
       {
         question: "How does payment work?",
-        answer: settings.sandboxEnabled
-          ? "Checkout is handled securely by Payments.lk in Sri Lankan rupees. We never store your card details."
-          : "Direct orders are placed and confirmed through WhatsApp chat with no account or sign-in required. We provide payment instructions directly in the chat.",
+        answer:
+          "Direct orders are placed and confirmed through WhatsApp chat with no account or sign-in required. We provide payment instructions directly in the chat.",
       },
       {
         question: "Can I get help after purchasing?",
@@ -352,7 +351,7 @@ export function Storefront({
           "Yes. Every purchase includes operator support for setup, configuration, and getting your community online.",
       },
     ],
-    [settings.sandboxEnabled],
+    [],
   );
 
   const cartProducts = cart.flatMap((item) => {
@@ -408,55 +407,6 @@ export function Storefront({
 
   function removeFromCart(productId: string) {
     setCart((currentCart) => currentCart.filter((item) => item.productId !== productId));
-  }
-
-  async function startCheckout() {
-    if (isAdmin) {
-      setCheckoutState("error");
-      setCheckoutError("Admins cannot purchase items.");
-      return;
-    }
-    if (cartProducts.length === 0 || checkoutState === "loading") return;
-    setCheckoutState("loading");
-    setCheckoutError("");
-    try {
-      const response = await fetch("/api/orders", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          orderId: createOrderReference(),
-          items: cartProducts.map(
-            ({ product, quantity, serverName, serverLocation, serverPassword, rconPassword }) => ({
-              productId: product.id,
-              quantity,
-              ...(serverName ? { serverName } : {}),
-              ...(serverLocation ? { serverLocation } : {}),
-              ...(serverPassword ? { serverPassword } : {}),
-              ...(rconPassword ? { rconPassword } : {}),
-            }),
-          ),
-        }),
-      });
-      if (response.status === 401) {
-        router.push(`/sign-in?redirect_url=${encodeURIComponent("/")}`);
-        return;
-      }
-      const result = (await response.json()) as { orderId?: string; error?: string };
-      if (!response.ok || !result.orderId) throw new Error(result.error ?? "Request unavailable");
-      const paymentResponse = await fetch("/api/payments/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ orderId: result.orderId }),
-      });
-      const paymentResult = (await paymentResponse.json()) as { url?: string; error?: string };
-      if (!paymentResponse.ok || !paymentResult.url)
-        throw new Error(paymentResult.error ?? "Unable to open payment.");
-      window.localStorage.removeItem(cartStorageKey);
-      window.location.assign(paymentResult.url);
-    } catch (error) {
-      setCheckoutState("error");
-      setCheckoutError(error instanceof Error ? error.message : "Unable to open payment.");
-    }
   }
 
   return (
@@ -574,7 +524,7 @@ export function Storefront({
               Sign in
             </Link>
           )}
-          {!isAdmin && settings.sandboxEnabled && (
+          {!isAdmin && (
             <Button variant="outline" className="cart-button" onClick={() => setIsCartOpen(true)}>
               <ShoppingBag size={17} /> Cart <span>{cartQuantity}</span>
             </Button>
@@ -869,7 +819,7 @@ export function Storefront({
                     >
                       Admin view (disabled)
                     </Button>
-                  ) : !settings.sandboxEnabled ? (
+                  ) : (
                     <Button
                       variant="outline"
                       className="add-button whatsapp-button"
@@ -882,25 +832,6 @@ export function Storefront({
                       }}
                     >
                       <WhatsAppIcon size={15} /> Contact in WhatsApp
-                    </Button>
-                  ) : (
-                    <Button
-                      variant={inCart ? "secondary" : "outline"}
-                      className="add-button"
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        addToCart(product.id);
-                      }}
-                    >
-                      {inCart ? (
-                        <>
-                          <Check size={15} /> Added
-                        </>
-                      ) : (
-                        <>
-                          Add to cart <ArrowRight size={15} />
-                        </>
-                      )}
                     </Button>
                   )}
                 </CardContent>
@@ -1091,11 +1022,10 @@ export function Storefront({
                 <strong>{formatPrice(cartTotal)}</strong>
               </div>
               <Button
-                className={cn("checkout-button", !settings.sandboxEnabled && "whatsapp-button")}
+                className="checkout-button whatsapp-button"
                 disabled={cartProducts.length === 0 || checkoutState === "loading"}
                 onClick={() => {
-                  if (!settings.sandboxEnabled) {
-                    const cartItems = cartProducts.map(
+                  const cartItems = cartProducts.map(
                       ({ product, quantity, serverName, serverLocation }) => ({
                         name: product.name,
                         price: product.price,
@@ -1105,33 +1035,16 @@ export function Storefront({
                           : undefined,
                       }),
                     );
-                    openWhatsAppChat(
-                      settings.whatsappNumber,
-                      getCartWhatsAppMessage(cartItems, cartTotal),
-                    );
-                    return;
-                  }
-                  startCheckout();
+                  openWhatsAppChat(
+                    settings.whatsappNumber,
+                    getCartWhatsAppMessage(cartItems, cartTotal),
+                  );
                 }}
               >
-                {!settings.sandboxEnabled ? (
-                  <>
-                    <WhatsAppIcon size={16} /> Contact in WhatsApp
-                  </>
-                ) : checkoutState === "loading" ? (
-                  "Opening payment..."
-                ) : (
-                  <>
-                    Pay now <ArrowRight size={16} />
-                  </>
-                )}
+                <WhatsAppIcon size={16} /> Contact in WhatsApp
               </Button>
               <small>
-                {!settings.sandboxEnabled
-                  ? "Orders are placed directly via WhatsApp chat. No account or sign-in required."
-                  : checkoutState === "error"
-                    ? checkoutError
-                    : "You will continue to secure payment."}
+                Orders are placed directly via WhatsApp chat. No account or sign-in required.
               </small>
             </div>
           </aside>

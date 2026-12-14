@@ -50,4 +50,3 @@ The app will be available at http://localhost:4000.
 - React
 - TypeScript
 - Supabase (PostgreSQL & Storage)
-- Payments.lk

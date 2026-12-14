@@ -1,7 +1,7 @@
 export const siteName = "CeylonHosting";
 export const siteTagline = "COD4 servers, mods and hosting support";
 export const siteDescription =
-  "Power your clan with CeylonHosting — precision-tuned COD4 servers, custom mod packs, and turnkey setups. Low-ping routing, Payments.lk checkout & real support.";
+  "Power your clan with CeylonHosting — precision-tuned COD4 servers, custom mod packs, and turnkey setups. Low-ping routing and real support.";
 export const siteKeywords = [
   "CeylonHosting",
   "COD4 server",
@@ -20,7 +20,6 @@ export const siteKeywords = [
   "COD4 bot mod",
   "COD4 server buy",
   "Sri Lanka gaming server rental",
-  "Payments.lk game server",
 ];
 
 import { getAppUrl } from "./env";

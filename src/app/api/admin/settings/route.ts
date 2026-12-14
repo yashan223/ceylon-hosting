@@ -38,7 +38,7 @@ export async function POST(request: Request) {
   const updated = await updateStoreSettings({
     taxEnabled,
     taxRate,
-    sandboxEnabled,
+    sandboxEnabled: false,
     whatsappNumber,
   });
 
@@ -49,7 +49,7 @@ export async function POST(request: Request) {
     targetType: "system",
     targetId: "store_settings",
     targetName: "Store Settings",
-    details: `Updated store settings: sandboxEnabled=${updated.sandboxEnabled}, taxEnabled=${updated.taxEnabled}, taxRate=${updated.taxRate}%, whatsappNumber=${updated.whatsappNumber}`,
+    details: `Updated store settings: taxEnabled=${updated.taxEnabled}, taxRate=${updated.taxRate}%, whatsappNumber=${updated.whatsappNumber}`,
   });
 
   revalidatePath("/", "layout");

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Server, AlertTriangle, CheckCircle2, RefreshCw, Calendar, Clock, CreditCard } from "lucide-react";
 import type { ServerSubscriptionWithTiming } from "@/server/subscriptions/servers";
+import { openWhatsAppChat } from "@/lib/whatsapp";
 
 export function ServerSubscriptionsCard({
   subscriptions,
@@ -21,19 +22,17 @@ export function ServerSubscriptionsCard({
     setErrorMessage(null);
 
     try {
-      const response = await fetch("/api/servers/renew", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ subscriptionId }),
-      });
-
-      const data = (await response.json()) as { url?: string; error?: string };
-
-      if (!response.ok || !data.url) {
-        throw new Error(data.error || "Unable to open renewal checkout.");
-      }
-
-      window.location.assign(data.url);
+      const subscription = subscriptions.find((item) => item.id === subscriptionId);
+      if (!subscription) throw new Error("Server subscription not found.");
+      const response = await fetch("/api/settings");
+      const settings = response.ok
+        ? ((await response.json()) as { whatsappNumber?: string })
+        : null;
+      openWhatsAppChat(
+        settings?.whatsappNumber,
+        `Hello CeylonHosting, I want to renew/reactivate my server *${subscription.serverName}* (${subscription.id}). Please assist me with the next steps.`,
+      );
+      setLoadingId(null);
     } catch (err) {
       setErrorMessage(err instanceof Error ? err.message : "Renewal checkout failed.");
       setLoadingId(null);
@@ -165,10 +164,10 @@ export function ServerSubscriptionsCard({
                 >
                   <RefreshCw size={14} className={isRenewing ? "spin-icon" : ""} />
                   {isRenewing
-                    ? "Opening checkout..."
+                    ? "Opening WhatsApp..."
                     : sub.isExpired
-                      ? `Reactivate Server (${sub.formattedRenewalPrice})`
-                      : `Renew Server for Next Month (${sub.formattedRenewalPrice})`}
+                      ? `Request Reactivation (${sub.formattedRenewalPrice})`
+                      : `Request Renewal (${sub.formattedRenewalPrice})`}
                 </button>
               </div>
             </article>

@@ -236,7 +236,7 @@ export async function markOrderPaid(orderId: string, paymentId: string, amountCe
     })
     .eq("id", orderId);
 
-  await recordOrderEvent(orderId, "payment.succeeded", "payments.lk", paymentId);
+  await recordOrderEvent(orderId, "payment.succeeded", "manual", paymentId);
   await handlePaidOrderSideEffects(order, paymentId, amountCents, now);
   return true;
 }

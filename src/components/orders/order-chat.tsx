@@ -8,7 +8,6 @@ import {
   CheckCircle2,
   Clock,
   Copy,
-  CreditCard,
   Download,
   Eye,
   EyeOff,
@@ -140,10 +139,8 @@ export function OrderChat({ order: initialOrder, admin = false }: OrderChatProps
   const [message, setMessage] = useState("");
   const [status, setStatus] = useState(order.status);
   const [isSending, setIsSending] = useState(false);
-  const [isPaying, setIsPaying] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
-  const [paymentError, setPaymentError] = useState("");
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [showPasswords, setShowPasswords] = useState<Record<string, boolean>>({});
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -248,22 +245,6 @@ export function OrderChat({ order: initialOrder, admin = false }: OrderChatProps
     }
   }
 
-  async function startPayment() {
-    setIsPaying(true);
-    setPaymentError("");
-    const response = await fetch("/api/payments/checkout", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ orderId: order.id }),
-    });
-    const result = (await response.json()) as { url?: string; error?: string };
-    if (response.ok && result.url) window.location.assign(result.url);
-    else {
-      setPaymentError(result.error ?? "Unable to open payment.");
-      setIsPaying(false);
-    }
-  }
-
   const isPaid = order.paymentStatus === "paid";
   const isFailed = order.paymentStatus === "failed";
   const isProvisioned = status === "completed";
@@ -277,13 +258,6 @@ export function OrderChat({ order: initialOrder, admin = false }: OrderChatProps
       status: "completed" as const,
       desc: "Order registered",
       icon: Package,
-    },
-    {
-      id: "payment",
-      title: "Payment",
-      status: isPaid ? ("completed" as const) : isFailed ? ("error" as const) : ("current" as const),
-      desc: isPaid ? "Payment received" : isFailed ? "Payment failed" : "Awaiting payment",
-      icon: CreditCard,
     },
     {
       id: "provision",
@@ -607,38 +581,6 @@ export function OrderChat({ order: initialOrder, admin = false }: OrderChatProps
             );
           })}
 
-          {!admin && ["requested", "accepted"].includes(status) && order.paymentStatus === "pending" && (
-            <div className="order-card order-payment-callout-card">
-              <div className="order-payment-content">
-                <div className="order-payment-icon-badge">
-                  <CreditCard size={22} />
-                </div>
-                <div>
-                  <h4>Payment Required</h4>
-                  <p>
-                    Complete your checkout to trigger automated server deployment and assign your node
-                    to the priority fulfillment queue.
-                  </p>
-                </div>
-              </div>
-              <div className="order-payment-action">
-                <Button
-                  className="order-pay-btn"
-                  onClick={startPayment}
-                  disabled={isPaying}
-                >
-                  <span>
-                    {isPaying
-                      ? "Opening checkout..."
-                      : `Pay Now • Rs. ${totalAmount.toLocaleString("en-LK")}`}
-                  </span>
-                  <ArrowRight size={15} />
-                </Button>
-                {paymentError && <p className="order-payment-error">{paymentError}</p>}
-              </div>
-            </div>
-          )}
-
           {!admin && order.paymentStatus === "paid" && hasModItems && (
             <div className="order-card order-download-card">
               <div className="order-download-content">
@@ -742,12 +684,6 @@ export function OrderChat({ order: initialOrder, admin = false }: OrderChatProps
                 <span>Order Reference</span>
                 <span className="customer-email">{formatOrderReference(order.id)}</span>
               </div>
-              {order.paymentId && (
-                <div className="order-summary-line customer">
-                  <span>Payment Gateway ID</span>
-                  <span className="customer-email">{order.paymentId}</span>
-                </div>
-              )}
             </div>
           </div>
         </div>

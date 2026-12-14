@@ -11,7 +11,7 @@ export type StoreSettings = {
 const DEFAULT_SETTINGS: StoreSettings = {
   taxEnabled: true,
   taxRate: 2.29,
-  sandboxEnabled: true,
+  sandboxEnabled: false,
   whatsappNumber: "+94 78 890 1407",
   updatedAt: new Date(),
 };
@@ -32,7 +32,7 @@ export async function getStoreSettings(): Promise<StoreSettings> {
           typeof data.tax_rate === "number" && !isNaN(data.tax_rate)
             ? data.tax_rate
             : Number(data.tax_rate) || 2.29,
-        sandboxEnabled: data.sandbox_enabled !== false,
+        sandboxEnabled: false,
         whatsappNumber:
           typeof data.whatsapp_number === "string" && data.whatsapp_number.trim()
             ? data.whatsapp_number.trim()
@@ -55,8 +55,7 @@ export async function updateStoreSettings(updates: Partial<StoreSettings>): Prom
     typeof updates.taxRate === "number" && !isNaN(updates.taxRate) && updates.taxRate >= 0
       ? updates.taxRate
       : current.taxRate;
-  const sandboxEnabled =
-    updates.sandboxEnabled !== undefined ? Boolean(updates.sandboxEnabled) : current.sandboxEnabled;
+  const sandboxEnabled = false;
   const whatsappNumber =
     typeof updates.whatsappNumber === "string" && updates.whatsappNumber.trim()
       ? updates.whatsappNumber.trim()

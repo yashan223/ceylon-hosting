@@ -54,9 +54,8 @@ export default function TermsPage() {
         </p>
         <h2>Payment and fulfillment</h2>
         <p>
-          Payments are processed through Payments.lk. An order is placed into the fulfillment queue
-          after payment confirmation. Delivery updates and setup instructions are handled through
-          the order chat.
+          Payment and activation details are agreed directly with the operator through WhatsApp or
+          order chat. Delivery updates and setup instructions are handled through the order chat.
         </p>
         <h2>Account security</h2>
         <p>

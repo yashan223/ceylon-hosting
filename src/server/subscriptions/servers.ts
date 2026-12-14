@@ -1,7 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { sendServerRenewalReminderEmail } from "@/server/auth/mail";
 import { recordAuditLog } from "@/server/admin/audit";
-import { getPaymentsLkClient, getPaymentsReturnUrl } from "@/server/payments/payments-lk";
 import { getAppUrl } from "@/lib/env";
 import { getSupabaseAdmin } from "@/server/db/supabase";
 
@@ -428,74 +427,6 @@ export async function checkAndSendServerReminders(): Promise<ReminderCheckResult
   };
 }
 
-export async function createServerRenewalCheckout(params: {
-  subscriptionId: string;
-  userId: string;
-  userEmail: string;
-}): Promise<{ checkoutUrl: string; orderId: string }> {
-  let sub: ServerSubscription | null = null;
-  const supabase = getSupabaseAdmin();
-
-  try {
-    const { data } = await supabase
-      .from("server_subscriptions")
-      .select("*")
-      .eq("id", params.subscriptionId)
-      .eq("user_id", params.userId)
-      .maybeSingle();
-
-    if (data) sub = mapSupabaseSubscription(data);
-  } catch {}
-
-  if (!sub) {
-    throw new Error("Server subscription not found or not owned by user.");
-  }
-
-  const renewalOrderId = `renew-${sub.id.replace("srv_", "")}-${Date.now().toString(36)}`;
-  const now = new Date();
-
-  await supabase.from("orders").insert({
-    id: renewalOrderId,
-    user_id: params.userId,
-    email: params.userEmail,
-    items: [
-      {
-        productId: sub.productId,
-        name: `${sub.serverName} (Monthly Renewal)`,
-        type: "server",
-        quantity: 1,
-        unitPrice: sub.monthlyPrice,
-      },
-    ],
-    status: "accepted",
-    payment_status: "pending",
-    created_at: now.toISOString(),
-    updated_at: now.toISOString(),
-  });
-
-  const checkout = await getPaymentsLkClient().checkouts.create(
-    {
-      lineItems: [
-        {
-          name: `${sub.serverName.slice(0, 60)} (Monthly Renewal)`,
-          unitAmountCents: Math.round(sub.monthlyPrice * 100),
-          quantity: 1,
-        },
-      ],
-      reference: renewalOrderId,
-      successUrl: getPaymentsReturnUrl(
-        `${process.env.PAYMENTS_LK_SUCCESS_PATH ?? "/checkout/success"}?order=${renewalOrderId}`,
-      ),
-      cancelUrl: getPaymentsReturnUrl("/dashboard"),
-    },
-    { idempotencyKey: `renewal-${renewalOrderId}` },
-  );
-
-  return {
-    checkoutUrl: checkout.url,
-    orderId: renewalOrderId,
-  };
-}
 
 export async function syncExistingPaidServers(): Promise<number> {
   return 0;

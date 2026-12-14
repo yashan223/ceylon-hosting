@@ -328,7 +328,7 @@ export async function sendOrderPaidAdminNotificationEmail(input: {
       </div>
 
       <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 6px; padding: 10px 14px; font-size: 12px; color: #1e40af; margin-bottom: 20px;">
-        <strong>Reference Cross-Check:</strong> The <em>Order Reference</em> (<strong>${safeCleanOrderId}</strong>) tracks this deployment in CeylonHosting. The <em>Payment ID</em> (<strong>${safePaymentId}</strong>) matches your Payments.lk transaction notice.
+        <strong>Reference Cross-Check:</strong> The <em>Order Reference</em> (<strong>${safeCleanOrderId}</strong>) tracks this deployment in CeylonHosting. The <em>Payment Reference</em> (<strong>${safePaymentId}</strong>) is recorded for this order.
       </div>
 
       <h3 style="font-size: 14px; margin: 20px 0 6px 0; color: #171717;">Purchased Items</h3>

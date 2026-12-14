@@ -22,16 +22,7 @@ export async function POST(request: Request) {
   const limited = enforceRateLimit(request, "orders-create", { limit: 30, windowMs: 5 * 60_000 });
   if (limited) return limited;
 
-  const settings = await getStoreSettings();
-  if (!settings.sandboxEnabled) {
-    return NextResponse.json(
-      {
-        error:
-          "Online checkout is currently disabled. Please contact us directly on WhatsApp to place your order with no login required.",
-      },
-      { status: 403 },
-    );
-  }
+  await getStoreSettings();
 
   const user = await getCurrentUser();
   if (!user)

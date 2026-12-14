@@ -435,97 +435,7 @@ function ServerConfigDialog({
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    void handlePayNow();
-  }
-
-  async function handlePayNow() {
-    const config = validateConfig();
-    if (!config) return;
-
-    let currentCart: CartItem[] = [];
-    try {
-      const stored = JSON.parse(window.localStorage.getItem(cartStorageKey) ?? "[]") as unknown;
-      if (Array.isArray(stored)) {
-        currentCart = stored.filter(
-          (item): item is CartItem =>
-            typeof item === "object" &&
-            item !== null &&
-            typeof item.productId === "string" &&
-            item.quantity === 1,
-        );
-      }
-    } catch {}
-
-    const existingIndex = currentCart.findIndex((item) => item.productId === product.id);
-    if (existingIndex >= 0) {
-      currentCart[existingIndex] = { ...currentCart[existingIndex], ...config };
-    } else {
-      currentCart.push({ productId: product.id, quantity: 1, ...config });
-    }
-
-    try {
-      window.localStorage.setItem(cartStorageKey, JSON.stringify(currentCart));
-    } catch {}
-    window.dispatchEvent(new Event(cartUpdatedEvent));
-
-    setCheckoutLoading(true);
-    setCheckoutError("");
-
-    try {
-      const itemsToOrder = currentCart.map((item) => {
-        const slotsCount = getExtraSlotsCount(item.extraSlots);
-        return {
-          productId: item.productId,
-          quantity: item.quantity,
-          ...(item.serverName ? { serverName: item.serverName } : {}),
-          ...(item.serverLocation ? { serverLocation: item.serverLocation } : {}),
-          ...(item.serverPassword ? { serverPassword: item.serverPassword } : {}),
-          ...(item.rconPassword ? { rconPassword: item.rconPassword } : {}),
-          ...(slotsCount > 0 ? { extraSlots: slotsCount } : {}),
-        };
-      });
-
-      const response = await fetch("/api/orders", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          orderId: createOrderReference(),
-          items: itemsToOrder,
-        }),
-      });
-
-      if (response.status === 401) {
-        setCheckoutLoading(false);
-        const returnUrl = typeof window !== "undefined" ? window.location.pathname : "/";
-        router.push(`/sign-in?redirect_url=${encodeURIComponent(returnUrl)}`);
-        return;
-      }
-
-      const result = (await response.json()) as { orderId?: string; error?: string };
-      if (!response.ok || !result.orderId) {
-        throw new Error(result.error ?? "Order request failed.");
-      }
-
-      const paymentResponse = await fetch("/api/payments/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ orderId: result.orderId }),
-      });
-
-      const paymentResult = (await paymentResponse.json()) as { url?: string; error?: string };
-      if (!paymentResponse.ok || !paymentResult.url) {
-        throw new Error(paymentResult.error ?? "Unable to open payment.");
-      }
-
-      try {
-        window.localStorage.removeItem(cartStorageKey);
-      } catch {}
-      window.dispatchEvent(new Event(cartUpdatedEvent));
-      window.location.assign(paymentResult.url);
-    } catch (err) {
-      setCheckoutLoading(false);
-      setCheckoutError(err instanceof Error ? err.message : "Unable to initiate payment.");
-    }
+    handleWhatsAppOrder();
   }
 
   return (
@@ -850,40 +760,16 @@ function ServerConfigDialog({
                 <strong style={{ fontSize: 18 }}>{formatPrice(cartTotal)}</strong>
               </div>
               <div className="server-split-cart-actions">
-                {!taxSettings.sandboxEnabled ? (
-                  <Button
-                    type="button"
-                    className="checkout-button server-split-checkout-btn whatsapp-button"
-                    onClick={handleWhatsAppOrder}
-                  >
-                    <WhatsAppIcon size={16} /> Contact in WhatsApp
-                  </Button>
-                ) : (
-                  <>
-                    <Button
-                      className="checkout-button server-split-checkout-btn"
-                      disabled={checkoutLoading}
-                      onClick={handlePayNow}
-                    >
-                      {checkoutLoading ? "Opening payment..." : "Pay now"}
-                      <ArrowRight size={16} />
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      className="server-split-add-btn"
-                      disabled={checkoutLoading}
-                      onClick={handleAddToCartOnly}
-                    >
-                      Add to cart
-                    </Button>
-                  </>
-                )}
+                <Button
+                  type="button"
+                  className="checkout-button server-split-checkout-btn whatsapp-button"
+                  onClick={handleWhatsAppOrder}
+                >
+                  <WhatsAppIcon size={16} /> Contact in WhatsApp
+                </Button>
               </div>
               <small className="server-split-note">
-                {!taxSettings.sandboxEnabled
-                  ? "Orders are placed directly via WhatsApp chat. No account or sign-in required."
-                  : checkoutError || "You will continue to secure payment."}
+                Orders are placed directly via WhatsApp chat. No account or sign-in required.
               </small>
             </div>
           </div>
@@ -909,44 +795,20 @@ function ServerConfigDialog({
           <strong style={{ fontSize: 18 }}>{formatPrice(cartTotal)}</strong>
         </div>
         <div className="server-split-cart-actions">
-          {!taxSettings.sandboxEnabled ? (
-            <Button
-              type="button"
-              className="checkout-button server-split-checkout-btn whatsapp-button"
-              style={{ width: "100%" }}
-              onClick={handleWhatsAppOrder}
-            >
-              <WhatsAppIcon size={16} /> Contact in WhatsApp
-            </Button>
-          ) : (
-            <>
-              <Button
-                type="button"
-                variant="outline"
-                className="server-split-add-btn"
-                disabled={checkoutLoading}
-                onClick={handleAddToCartOnly}
-              >
-                Add to cart
-              </Button>
-              <Button
-                className="checkout-button server-split-checkout-btn"
-                disabled={checkoutLoading}
-                onClick={handlePayNow}
-              >
-                {checkoutLoading ? "Opening..." : "Pay now"}
-                <ArrowRight size={16} />
-              </Button>
-            </>
-          )}
+          <Button
+            type="button"
+            className="checkout-button server-split-checkout-btn whatsapp-button"
+            style={{ width: "100%" }}
+            onClick={handleWhatsAppOrder}
+          >
+            <WhatsAppIcon size={16} /> Contact in WhatsApp
+          </Button>
         </div>
         {checkoutError ? (
           <small className="server-split-error-note">{checkoutError}</small>
         ) : (
           <small className="server-split-note">
-            {!taxSettings.sandboxEnabled
-              ? "Orders are placed directly via WhatsApp chat. No account or sign-in required."
-              : "You will continue to secure payment."}
+            Orders are placed directly via WhatsApp chat. No account or sign-in required.
           </small>
         )}
       </div>

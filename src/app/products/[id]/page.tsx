@@ -299,16 +299,9 @@ export default async function ProductDetailPage({ params }: PageProps) {
               You are viewing this product as an administrator. Purchasing and cart operations are
               disabled for admin accounts.
             </small>
-          ) : !storeSettings.sandboxEnabled ? (
-            <small className="detail-note">
-              Direct order via WhatsApp. No account or sign in required to place your order.
-            </small>
-          ) : currentUser ? (
-            <small className="detail-note">Payments are handled securely by Payments.lk.</small>
           ) : (
             <small className="detail-note">
-              Sign in before ordering to save this purchase to your account. Payments are handled
-              securely by Payments.lk.
+              Direct order via WhatsApp. No account or sign in required to place your order.
             </small>
           )}
         </article>

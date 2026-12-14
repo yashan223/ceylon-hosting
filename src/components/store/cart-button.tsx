@@ -240,75 +240,6 @@ export function CartButton({
 
   const cartCount = cart.reduce((total, item) => total + item.quantity, 0);
 
-  async function startCheckout() {
-    setCheckoutState("loading");
-    setCheckoutError("");
-    try {
-      const response = await fetch("/api/orders", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          orderId: createOrderReference(),
-          items: cartProducts.map(
-            ({
-              product,
-              quantity,
-              serverName,
-              serverLocation,
-              serverPassword,
-              rconPassword,
-              extraSlots,
-            }) => {
-              const slotsCount = product.type === "server" ? getExtraSlotsCount(extraSlots) : 0;
-              return {
-                productId: product.id,
-                quantity,
-                ...(serverName ? { serverName } : {}),
-                ...(serverLocation ? { serverLocation } : {}),
-                ...(serverPassword ? { serverPassword } : {}),
-                ...(rconPassword ? { rconPassword } : {}),
-                ...(slotsCount > 0 ? { extraSlots: slotsCount } : {}),
-              };
-            },
-          ),
-        }),
-      });
-      if (response.status === 401) {
-        setCheckoutState("idle");
-        const returnUrl = typeof window !== "undefined" ? window.location.pathname : "/";
-        startTransition(() => {
-          router.push(`/sign-in?redirect_url=${encodeURIComponent(returnUrl)}`);
-        });
-        return;
-      }
-      const result = (await response.json()) as { orderId?: string; error?: string };
-      if (!response.ok || !result.orderId) {
-        throw new Error(result.error ?? "Request unavailable");
-      }
-      const paymentResponse = await fetch("/api/payments/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ orderId: result.orderId }),
-      });
-      const paymentResult = (await paymentResponse.json()) as { url?: string; error?: string };
-      if (!paymentResponse.ok || !paymentResult.url) {
-        throw new Error(paymentResult.error ?? "Unable to open payment.");
-      }
-      try {
-        window.localStorage.removeItem(cartStorageKey);
-      } catch {}
-      window.dispatchEvent(new Event(cartUpdatedEvent));
-      window.location.assign(paymentResult.url);
-    } catch (error) {
-      setCheckoutState("error");
-      setCheckoutError(error instanceof Error ? error.message : "Unable to open payment.");
-    }
-  }
-
-  if (!taxSettings.sandboxEnabled) {
-    return null;
-  }
-
   return (
     <>
       <button
@@ -456,14 +387,10 @@ export function CartButton({
                   </div>
                 )}
                 <Button
-                  className={cn(
-                    "checkout-button",
-                    !taxSettings.sandboxEnabled && "whatsapp-button",
-                  )}
+                  className="checkout-button whatsapp-button"
                   disabled={cartProducts.length === 0 || checkoutState === "loading"}
                   onClick={() => {
-                    if (!taxSettings.sandboxEnabled) {
-                      const cartItems = cartProducts.map(
+                    const cartItems = cartProducts.map(
                         ({ product, quantity, serverName, serverLocation }) => ({
                           name: product.name,
                           price: product.price,
@@ -473,33 +400,16 @@ export function CartButton({
                             : undefined,
                         }),
                       );
-                      openWhatsAppChat(
-                        taxSettings.whatsappNumber,
-                        getCartWhatsAppMessage(cartItems, cartTotal),
-                      );
-                      return;
-                    }
-                    startCheckout();
+                    openWhatsAppChat(
+                      taxSettings.whatsappNumber,
+                      getCartWhatsAppMessage(cartItems, cartTotal),
+                    );
                   }}
                 >
-                  {!taxSettings.sandboxEnabled ? (
-                    <>
-                      <WhatsAppIcon size={16} /> Contact in WhatsApp
-                    </>
-                  ) : checkoutState === "loading" ? (
-                    "Opening payment..."
-                  ) : (
-                    <>
-                      Pay now <ArrowRight size={16} />
-                    </>
-                  )}
+                  <WhatsAppIcon size={16} /> Contact in WhatsApp
                 </Button>
                 <small>
-                  {!taxSettings.sandboxEnabled
-                    ? "Orders are placed directly via WhatsApp chat. No account or sign-in required."
-                    : checkoutState === "error"
-                      ? checkoutError
-                      : "You will continue to secure payment."}
+                  Orders are placed directly via WhatsApp chat. No account or sign-in required.
                 </small>
               </div>
             </aside>
