@@ -305,10 +305,11 @@ export function Storefront({
       } catch {}
       return;
     }
-    if (new URLSearchParams(window.location.search).get("cart") !== "1") return;
+    if (!settings.sandboxEnabled || new URLSearchParams(window.location.search).get("cart") !== "1")
+      return;
     const timeoutId = window.setTimeout(() => setIsCartOpen(true));
     return () => window.clearTimeout(timeoutId);
-  }, [isAdmin]);
+  }, [isAdmin, settings.sandboxEnabled]);
 
   useEffect(() => {
     if (isCartHydrated && !isAdmin)
@@ -524,7 +525,7 @@ export function Storefront({
               Sign in
             </Link>
           )}
-          {!isAdmin && (
+          {!isAdmin && settings.sandboxEnabled && (
             <Button variant="outline" className="cart-button" onClick={() => setIsCartOpen(true)}>
               <ShoppingBag size={17} /> Cart <span>{cartQuantity}</span>
             </Button>
